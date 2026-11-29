@@ -22,7 +22,7 @@ function operator(input) {
   delete group['include-all-proxies'];
   delete group['include-all-providers'];
   delete group.use;
-  const flowComment = content.match(/^# subscription-userinfo: [^\r\n]*\r?\n/);
+  const flowComment = content.match(/^(?:# subscription-(?:userinfo|flow-status): [^\r\n]*\r?\n)+/);
   input.$content = (flowComment ? flowComment[0] : '') + yaml.safeDump(configuration);
   return input;
 }

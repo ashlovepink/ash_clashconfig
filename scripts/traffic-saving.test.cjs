@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(__dirname + '/traffic-saving.js', 'utf8');
 // JSON is a YAML subset; live Sub-Store previews cover the actual YAML parser.
 const context = vm.createContext({ yaml: {
-  safeLoad: text => JSON.parse(text.replace(/^#.*\n/, '')),
+  safeLoad: text => JSON.parse(text.replace(/^(?:#.*\n)+/, '')),
   safeDump: JSON.stringify
 } });
 vm.runInContext(source, context);
@@ -34,4 +34,12 @@ test('new fractional rate enters correct position automatically', () => {
 test('no eligible nodes rejects without routing through a higher multiplier', () => {
   const cfg = JSON.parse(run(['A [1x]', 'unmarked']).$content.split('\n').slice(1).join('\n'));
   assert.deepEqual(cfg['proxy-groups'][0].proxies, ['REJECT']);
+});
+test('cached quota provenance survives node sorting and repeated processing', () => {
+  const input = run(['A [0.1x]']);
+  const status = '# subscription-flow-status: {"complete":true,"cached":["source-b"]}\n';
+  input.$content = input.$content.replace('\n', '\n' + status);
+  const out = context.operator(input);
+  assert.ok(out.$content.includes(status));
+  assert.equal(context.operator(out).$content, out.$content);
 });

@@ -39,18 +39,11 @@ async function operator(input) {
     return true;
   });
   input.$content = yaml.safeDump(configuration);
-  const collection = ($substore.read('collections') || []).find(item => item.name === sourceName);
-  const flow = collection?.subUserinfo;
-  const validFlow = typeof flow === 'string' &&
-    /^upload=\d+; download=\d+; total=\d+(; expire=\d+)?$/.test(flow);
-  if (validFlow) input.$content = `# subscription-userinfo: ${flow}\n` + input.$content;
-  else $substore.warn(`合集 ${sourceName} 暂无有效流量读数；不阻断规则更新，也不伪造零值`);
+  // The shared collection-flow operator runs after node import and owns all quota output.
   if (input.$options) {
     input.$options._res = input.$options._res || {};
     input.$options._res.headers = {
-      ...(input.$options._res.headers || {}),
-      'x-sub-store-node-source': nodeSource,
-      ...(validFlow ? { 'subscription-userinfo': flow } : {})
+      ...(input.$options._res.headers || {}), 'x-sub-store-node-source': nodeSource
     };
   }
   return input;
