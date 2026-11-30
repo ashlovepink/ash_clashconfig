@@ -1,0 +1,4 @@
+# Verified Google product missing from the automatic upstream snapshots on 2026-11-30.
+# Official product: https://firebase.studio/ (Gemini in Firebase Studio).
+# Keep only upstream gaps here; the generated Google-Services.list remains an HTTP provider.
+DOMAIN-SUFFIX,firebase.studio

@@ -11,6 +11,7 @@ on:
       - scripts/update-ai-lists.py
       - scripts/test_ai_lists.py
       - Rullset/AI-Extra.list
+      - Rullset/Google-Extra.list
       - .github/workflows/update-ai-lists.yml
 
 permissions:

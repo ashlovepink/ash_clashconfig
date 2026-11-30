@@ -49,21 +49,10 @@ proxy-groups:
       - 🇺🇲 负载均衡
       - ♻️ 自动选择
       - DIRECT
-  - name: 📲 电报消息
+  - name: 🚀 手动切换
+    include-all: true
+    exclude-filter: (?i)Tailscale
     type: select
-    proxies:
-      - 🚀 节点选择
-      - ♻️ 自动选择
-      - 🇸🇬 狮城节点
-      - 🇭🇰 香港节点
-      - 🇨🇳 台湾节点
-      - 🇯🇵 日本节点
-      - 🇺🇲 美国节点
-      - 🇰🇷 韩国节点
-      - 🇦🇺 澳洲节点
-      - 🇪🇺 欧洲节点
-      - 🚀 手动切换
-      - DIRECT
   - name: 🌐 Google
     type: select
     proxies:
@@ -193,21 +182,6 @@ proxy-groups:
       - 🇺🇲 美国节点
       - 🚀 节点选择
       - DIRECT
-  - name: 👅 PORN
-    type: select
-    proxies:
-      - 🇯🇵 日本节点
-      - 🚀 节点选择
-      - ♻️ 自动选择
-      - 🇸🇬 狮城节点
-      - 🇭🇰 香港节点
-      - 🇨🇳 台湾节点
-      - 🇺🇲 美国节点
-      - 🇰🇷 韩国节点
-      - 🇦🇺 澳洲节点
-      - 🇪🇺 欧洲节点
-      - 🚀 手动切换
-      - DIRECT
   - name: 📹 油管视频
     type: select
     proxies:
@@ -233,6 +207,50 @@ proxy-groups:
       - 🇭🇰 香港节点
       - 🇨🇳 台湾节点
       - 🇯🇵 日本节点
+      - 🇺🇲 美国节点
+      - 🇰🇷 韩国节点
+      - 🇦🇺 澳洲节点
+      - 🇪🇺 欧洲节点
+      - 🚀 手动切换
+      - DIRECT
+  - name: 📲 电报消息
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - 🇸🇬 狮城节点
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
+      - 🇯🇵 日本节点
+      - 🇺🇲 美国节点
+      - 🇰🇷 韩国节点
+      - 🇦🇺 澳洲节点
+      - 🇪🇺 欧洲节点
+      - 🚀 手动切换
+      - DIRECT
+  - name: 🎮 游戏平台
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - 🇦🇺 澳洲节点
+      - 🇪🇺 欧洲节点
+      - DIRECT
+      - 🇺🇲 美国节点
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
+      - 🇸🇬 狮城节点
+      - 🇯🇵 日本节点
+      - 🇰🇷 韩国节点
+      - 🚀 手动切换
+  - name: 👅 PORN
+    type: select
+    proxies:
+      - 🇯🇵 日本节点
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - 🇸🇬 狮城节点
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
       - 🇺🇲 美国节点
       - 🇰🇷 韩国节点
       - 🇦🇺 澳洲节点
@@ -332,20 +350,6 @@ proxy-groups:
       - 🇦🇺 澳洲节点
       - 🇪🇺 欧洲节点
       - 🚀 手动切换
-  - name: 🎮 游戏平台
-    type: select
-    proxies:
-      - 🚀 节点选择
-      - 🇦🇺 澳洲节点
-      - 🇪🇺 欧洲节点
-      - DIRECT
-      - 🇺🇲 美国节点
-      - 🇭🇰 香港节点
-      - 🇨🇳 台湾节点
-      - 🇸🇬 狮城节点
-      - 🇯🇵 日本节点
-      - 🇰🇷 韩国节点
-      - 🚀 手动切换
   - name: 🎶 网易音乐
     type: select
     include-all: true
@@ -356,6 +360,25 @@ proxy-groups:
       - 🇰🇷 韩国节点
       - 🚀 节点选择
       - ♻️ 自动选择
+  - name: 🎥 奈飞节点
+    include-all: true
+    filter: (?i)NF|奈飞|解锁|Netflix|NETFLIX|Media
+    type: select
+  - name: 🐟 漏网之鱼
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - DIRECT
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
+      - 🇸🇬 狮城节点
+      - 🇯🇵 日本节点
+      - 🇺🇲 美国节点
+      - 🇰🇷 韩国节点
+      - 🇦🇺 澳洲节点
+      - 🇪🇺 欧洲节点
+      - 🚀 手动切换
   - name: 🎯 全球直连
     type: select
     proxies:
@@ -372,21 +395,6 @@ proxy-groups:
     proxies:
       - REJECT
       - DIRECT
-  - name: 🐟 漏网之鱼
-    type: select
-    proxies:
-      - 🚀 节点选择
-      - ♻️ 自动选择
-      - DIRECT
-      - 🇭🇰 香港节点
-      - 🇨🇳 台湾节点
-      - 🇸🇬 狮城节点
-      - 🇯🇵 日本节点
-      - 🇺🇲 美国节点
-      - 🇰🇷 韩国节点
-      - 🇦🇺 澳洲节点
-      - 🇪🇺 欧洲节点
-      - 🚀 手动切换
   - name: 💸 流量节省
     type: fallback
     proxies:
@@ -394,19 +402,15 @@ proxy-groups:
     filter: '(?i)\[0\.(?:[0-4][0-9]*|50*)x\]'
     url: https://www.gstatic.com/generate_204
     interval: 300
-  - name: 🚀 手动切换
-    include-all: true
-    exclude-filter: (?i)Tailscale
-    type: select
   - name: ♻️ 自动选择
     type: url-test
     include-all: true
     exclude-filter: (?i)Tailscale
     interval: 300
     tolerance: 50
-  - name: 🇭🇰 香港节点
+  - name: 🇺🇲 美国节点
     include-all: true
-    filter: (?i)港|HK|hk|Hong Kong|HongKong|hongkong
+    filter: (?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States
     type: url-test
     interval: 300
     tolerance: 50
@@ -416,21 +420,21 @@ proxy-groups:
     type: url-test
     interval: 300
     tolerance: 50
-  - name: 🇺🇲 美国节点
+  - name: 🇭🇰 香港节点
     include-all: true
-    filter: (?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States
-    type: url-test
-    interval: 300
-    tolerance: 50
-  - name: 🇨🇳 台湾节点
-    include-all: true
-    filter: (?i)台|新北|彰化|TW|Taiwan
+    filter: (?i)港|HK|hk|Hong Kong|HongKong|hongkong
     type: url-test
     interval: 300
     tolerance: 50
   - name: 🇸🇬 狮城节点
     include-all: true
     filter: (?i)新加坡|坡|狮城|SG|Singapore
+    type: url-test
+    interval: 300
+    tolerance: 50
+  - name: 🇨🇳 台湾节点
+    include-all: true
+    filter: (?i)台|新北|彰化|TW|Taiwan
     type: url-test
     interval: 300
     tolerance: 50
@@ -452,10 +456,6 @@ proxy-groups:
     type: url-test
     interval: 300
     tolerance: 50
-  - name: 🎥 奈飞节点
-    include-all: true
-    filter: (?i)NF|奈飞|解锁|Netflix|NETFLIX|Media
-    type: select
   - name: 🇺🇲 负载均衡
     include-all: true
     filter: (?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States
@@ -910,12 +910,12 @@ rules:
   - "IP-CIDR,100.64.0.0/10,🔗 Tailscale,no-resolve"
   - "IP-CIDR,192.168.50.0/24,🔗 Tailscale,no-resolve"
   - "RULE-SET,Porn,👅 PORN"
-  - "AND,((RULE-SET,AIExtra),(RULE-SET,GoogleAI)),🌐 Google"
+  # Google 产品优先于通用 AI / ash / GoogleCN；明确例外继续执行原分流
+  - "AND,((OR,((RULE-SET,GoogleServices),(RULE-SET,GoogleAI))),(NOT,((RULE-SET,direct))),(NOT,((RULE-SET,reject))),(NOT,((RULE-SET,LocalAreaNetwork))),(NOT,((RULE-SET,UnBan))),(NOT,((RULE-SET,BanAD))),(NOT,((RULE-SET,BanProgramAD))),(NOT,((RULE-SET,BanEasyList))),(NOT,((RULE-SET,BanEasyListChina))),(NOT,((RULE-SET,BanEasyPrivacy))),(NOT,((RULE-SET,YouTube))),(NOT,((RULE-SET,GoogleDownloads))),(NOT,((RULE-SET,GooglePlay))),(NOT,((RULE-SET,Download)))),🌐 Google"
   - "RULE-SET,AnyRouter,🔀 AnyRouter"
   - "RULE-SET,AIExtra,💬 Ai服务"
   - "RULE-SET,Azure,DIRECT"
   # 独立服务使用自动生成的 list；原 AI 列表保留兜底，覆盖尚未分类的上游更新
-  - "RULE-SET,GoogleAI,🌐 Google"
   - "RULE-SET,GPT,🤖 OpenAI"
   - "RULE-SET,Claude,🧠 Anthropic"
   - "RULE-SET,AI,💬 Ai服务"
@@ -964,8 +964,6 @@ rules:
   - "RULE-SET,Bilibili,📺 哔哩哔哩"
   - "RULE-SET,ChinaMedia,🌏 国内媒体"
   - "RULE-SET,ProxyMedia,🌍 国外媒体"
-  # Google 应用下载与下载进程继续走既有分流；视频、直连及更新规则在前
-  - "AND,((RULE-SET,GoogleServices),(NOT,((RULE-SET,GoogleDownloads))),(NOT,((RULE-SET,GooglePlay))),(NOT,((RULE-SET,Download)))),🌐 Google"
   - "RULE-SET,ProxyGFWlist,🚀 节点选择"
   - "RULE-SET,ChinaIp,🎯 全球直连"
   - "RULE-SET,ChinaDomain,🎯 全球直连"

@@ -37,6 +37,28 @@ class ListUpdateTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 ai.build_google_services(bad)
 
+    def test_expanded_google_retains_legacy_and_regex_without_tenant_takeover(self):
+        import json
+        legacy = 'DOMAIN-KEYWORD,google\nDOMAIN-KEYWORD,gmail\nDOMAIN-SUFFIX,gvt1.com\n'
+        expanded = ('DOMAIN-SUFFIX,google.com\nDOMAIN-SUFFIX,idx.dev\n'
+                    'DOMAIN-SUFFIX,run.app\nDOMAIN-SUFFIX,appspot.com\n'
+                    'DOMAIN-SUFFIX,gvt9.com\nDOMAIN-REGEX,^test[0-9]+\\.example$\n')
+        outputs = ai.build_google_services(legacy, '', expanded, 'DOMAIN-SUFFIX,firebase.studio\n')
+        rules = ai.parse_google_rules(outputs['Google-Services.list'])
+        self.assertTrue(set(ai.parse_rules(legacy)) - {'DOMAIN-SUFFIX,gvt1.com'} <= set(rules))
+        self.assertIn('DOMAIN-SUFFIX,idx.dev', rules)
+        self.assertIn('DOMAIN-SUFFIX,firebase.studio', rules)
+        self.assertIn('DOMAIN-REGEX,^test[0-9]+\\.example$', rules)
+        self.assertNotIn('DOMAIN-SUFFIX,run.app', rules)
+        self.assertNotIn('DOMAIN-SUFFIX,appspot.com', rules)
+        self.assertNotIn('DOMAIN-SUFFIX,gvt9.com', rules)
+        self.assertIn('DOMAIN-SUFFIX,gvt9.com', outputs['Google-Downloads.list'])
+        report = json.loads(outputs['Google-Coverage.json'])
+        self.assertEqual(len(report['tenant_excluded_rules']), 2)
+        for bad in ['', '<html>error</html>', 'DOMAIN-SUFFIX,idx.dev\n', 'DOMAIN-SUFFIX,google.com\nDOMAIN-REGEX,[\n']:
+            with self.subTest(source=bad), self.assertRaises(ValueError):
+                ai.build_google_services(legacy, '', bad)
+
     def test_ambiguous_entry_stays_in_AI(self):
         self.assertEqual(ai.product('DOMAIN,claude-openai.example'), 'AI')
 
@@ -67,6 +89,21 @@ class ListUpdateTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(Path(__file__).with_name('update-ai-lists.py')),
                                      '--source-file', str(upstream), '--openai-file', str(legacy),
                                      '--output-root', str(root)], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            for name in names:
+                self.assertEqual((target / name).read_text(), 'last valid output')
+            # A late failure in the new Google source must also leave every AI output intact.
+            upstream.write_text('DOMAIN-SUFFIX,google.example\nDOMAIN-SUFFIX,openai.example\nDOMAIN-SUFFIX,claude.example\nDOMAIN-SUFFIX,anyrouter.example\n')
+            google = root / 'google.txt'
+            google.write_text('DOMAIN-KEYWORD,google\n')
+            cn = root / 'google-cn.txt'
+            cn.write_text('DOMAIN,dl.google.com\n')
+            expanded = root / 'expanded.txt'
+            expanded.write_text('')
+            result = subprocess.run([sys.executable, str(Path(__file__).with_name('update-ai-lists.py')),
+                                     '--source-file', str(upstream), '--openai-file', str(legacy),
+                                     '--google-file', str(google), '--google-cn-file', str(cn),
+                                     '--google-expanded-file', str(expanded), '--output-root', str(root)], capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             for name in names:
                 self.assertEqual((target / name).read_text(), 'last valid output')

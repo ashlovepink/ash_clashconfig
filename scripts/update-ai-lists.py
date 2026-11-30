@@ -103,42 +103,80 @@ GOOGLE_SOURCE = 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/
 GOOGLE_DOWNLOAD_SOURCE = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google-cn.list'
 
 
-def build_google_services(text, download_source=''):
-    """Reuse ACL4SSR domains, retaining CDN/download routing and rejecting IP ownership rules."""
-    included, excluded = [], []
+GOOGLE_EXPANDED_SOURCE = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google.list'
+# These suffixes host customer applications; do not classify every tenant as Google.
+GOOGLE_TENANT_SUFFIXES = {'appspot.com', 'firebaseapp.com', 'firebaseio.com',
+                          'run.app', 'web.app', 'cloudfunctions.net'}
+
+
+def parse_google_rules(text):
+    rules = []
     for raw in text.splitlines():
         rule = raw.strip()
         if not rule or rule.startswith('#'):
             continue
-        fields = rule.split(',')
-        if fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'):
-            parse_rules(rule)
-            # GVT is Google's download/update CDN; keep its old routing.
-            if re.fullmatch(r'gvt[0-9]+\.com', fields[1], re.I):
-                excluded.append(rule)
-            else:
-                included.append(rule)
-        elif fields[0] in ('IP-CIDR', 'IP-CIDR6') and len(fields) in (2, 3):
+        kind, comma, value = rule.partition(',')
+        if kind == 'DOMAIN-REGEX' and comma and value and not any(c.isspace() for c in value):
+            try:
+                re.compile(value)
+            except re.error as exc:
+                raise ValueError("Invalid Google domain regex; retained old output") from exc
+        elif kind in ('IP-CIDR', 'IP-CIDR6'):
             import ipaddress
-            ipaddress.ip_network(fields[1], strict=False)
-            if len(fields) == 3 and fields[2] != 'no-resolve':
+            fields = rule.split(',')
+            if len(fields) not in (2, 3) or (len(fields) == 3 and fields[2] != 'no-resolve'):
                 raise ValueError('Unexpected Google IP rule flag')
-            excluded.append(rule)
+            ipaddress.ip_network(fields[1], strict=False)
         else:
-            raise ValueError('Unexpected Google source rule; retained old output')
-    if not included or not any(r == 'DOMAIN-KEYWORD,google' for r in included):
-        raise ValueError('Empty or incomplete Google source; retained old output')
-    included = list(dict.fromkeys(included))
-    downloads = [r for r in excluded if r.startswith('DOMAIN')]
+            parse_rules(rule)
+        if rule not in rules:
+            rules.append(rule)
+    if not rules:
+        raise ValueError('Empty Google source; retained old output')
+    return rules
+
+
+def build_google_services(text, download_source='', expanded_source=None, extras=''):
+    """Preserve legacy domains; enrich from Meta, with explicit download/tenant boundaries."""
+    original = parse_google_rules(text)
+    expanded = parse_google_rules(expanded_source) if expanded_source is not None else []
+    extra = parse_rules(extras) if extras else []
+    if 'DOMAIN-KEYWORD,google' not in original:
+        raise ValueError('Incomplete legacy Google source; retained old output')
+    if expanded_source and 'DOMAIN-SUFFIX,google.com' not in expanded:
+        raise ValueError('Incomplete expanded Google source; retained old output')
+    included, excluded, tenant_excluded, downloads = [], [], [], []
+    for rule in dict.fromkeys(original + expanded + extra):
+        kind, _, value = rule.partition(',')
+        if kind.startswith('IP-CIDR'):
+            excluded.append(rule)
+        elif kind != 'DOMAIN-REGEX' and re.search(r'(?:^|\.)gvt[0-9]+(?:-cn)?\.com$', value, re.I):
+            excluded.append(rule)
+            downloads.append(rule)
+        elif rule not in original and kind == 'DOMAIN-SUFFIX' and value in GOOGLE_TENANT_SUFFIXES:
+            tenant_excluded.append(rule)
+        else:
+            included.append(rule)
     for rule in parse_rules(download_source) if download_source else []:
         value = rule.partition(',')[2].lower()
         if value.split('.')[0] in ('dl', 'download', 'update', 'tools') or value.startswith('cache.pack.'):
             downloads.append(rule)
     downloads = list(dict.fromkeys(downloads))
+    report = {
+        'source_url': GOOGLE_SOURCE, 'source_sha256': hashlib.sha256(text.encode()).hexdigest(),
+        'expanded_source_url': GOOGLE_EXPANDED_SOURCE,
+        'expanded_source_sha256': hashlib.sha256((expanded_source or "").encode()).hexdigest(),
+        'included_rules': included, 'excluded_rules': excluded,
+        'tenant_excluded_rules': tenant_excluded, 'supplement_rules': extra,
+        'download_source_url': GOOGLE_DOWNLOAD_SOURCE,
+        'download_source_sha256': hashlib.sha256(download_source.encode()).hexdigest(),
+        'download_bypass_rules': downloads,
+        'boundary': 'Legacy coverage retained; Google ownership precedes generic AI/ash/GoogleCN. Explicit font/direct, download, Play, YouTube, whitelist and ad rules bypass it and continue their original routing. Shared hosting suffixes are excluded from the expanded source; this is domain routing, not per-page download detection.',
+    }
     return {
-        'Google-Services.list': '# Generated by scripts/update-ai-lists.py; do not edit.\n# Source: ' + GOOGLE_SOURCE + '\n' + '\n'.join(included) + '\n',
-        'Google-Downloads.list': '# Generated by scripts/update-ai-lists.py; do not edit.\n# Source: ' + GOOGLE_SOURCE + ' and ' + GOOGLE_DOWNLOAD_SOURCE + '\n' + '\n'.join(downloads) + '\n',
-        'Google-Coverage.json': json.dumps({'source_url': GOOGLE_SOURCE, 'source_sha256': hashlib.sha256(text.encode()).hexdigest(), 'included_rules': included, 'excluded_rules': excluded, 'download_source_url': GOOGLE_DOWNLOAD_SOURCE, 'download_source_sha256': hashlib.sha256(download_source.encode()).hexdigest(), 'download_bypass_rules': downloads, 'boundary': 'Google AI uses its original list. Existing earlier download/direct/video rules retain priority; GVT CDN and IP ownership rules are excluded; GoogleDownloads, GooglePlay and Download matches bypass the broad Google rule.'}, ensure_ascii=False, indent=2) + '\n',
+        'Google-Services.list': '# Generated by scripts/update-ai-lists.py; do not edit.\n# Sources: ' + GOOGLE_SOURCE + ' and ' + GOOGLE_EXPANDED_SOURCE + '\n# Verified upstream gaps: Google-Extra.list\n' + '\n'.join(included) + '\n',
+        'Google-Downloads.list': '# Generated by scripts/update-ai-lists.py; do not edit.\n# Sources: Google upstream GVT rules and ' + GOOGLE_DOWNLOAD_SOURCE + '\n' + '\n'.join(downloads) + '\n',
+        'Google-Coverage.json': json.dumps(report, ensure_ascii=False, indent=2) + '\n',
     }
 
 
@@ -148,6 +186,7 @@ def main():
     parser.add_argument('--openai-file', type=Path, help='Offline OpenAi snapshot for validation')
     parser.add_argument('--google-cn-file', type=Path, help='Offline MetaCubeX Google CN snapshot for download endpoints')
     parser.add_argument('--google-file', type=Path, help='Offline ACL4SSR Google snapshot')
+    parser.add_argument('--google-expanded-file', type=Path, help='Offline MetaCubeX Google snapshot')
     parser.add_argument('--output-root', type=Path, default=ROOT)
     args = parser.parse_args()
     config = (ROOT / 'config.yaml').read_text()
@@ -156,7 +195,9 @@ def main():
     outputs = build(config, upstream, legacy, (ROOT / 'Rullset/AI-Extra.list').read_text())
     google = args.google_file.read_text() if args.google_file else fetch(GOOGLE_SOURCE)
     google_cn = args.google_cn_file.read_text() if args.google_cn_file else fetch(GOOGLE_DOWNLOAD_SOURCE)
-    outputs.update(build_google_services(google, google_cn))
+    google_expanded = args.google_expanded_file.read_text() if args.google_expanded_file else fetch(GOOGLE_EXPANDED_SOURCE)
+    parse_rules(google_cn)  # Download and expanded sources are mandatory in a refresh.
+    outputs.update(build_google_services(google, google_cn, google_expanded, (ROOT / 'Rullset/Google-Extra.list').read_text()))
     # All fetches, parsing and coverage checks finish before touching any output.
     target = args.output_root / 'Rullset'
     target.mkdir(parents=True, exist_ok=True)
