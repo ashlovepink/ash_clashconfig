@@ -1,0 +1,16 @@
+[Unit]
+Description=Publish Sub-Store Gists after saved configuration changes
+
+[Service]
+Type=simple
+WorkingDirectory=/vol1/1000/ASH_CODING/ash_clashconfig
+ExecStart=/usr/bin/python3 /vol1/1000/ASH_CODING/ash_clashconfig/scripts/gist-auto-sync.py --config /vol1/1000/docker_data/sub-store/gist-sync/config.json
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+UMask=0077
+Nice=10
+
+[Install]
+WantedBy=default.target
