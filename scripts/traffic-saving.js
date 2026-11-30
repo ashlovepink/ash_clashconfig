@@ -1,4 +1,4 @@
-// Sub-Store file operator: order the final nodes numerically for Mihomo fallback.
+// Sub-Store file operator: lowest-rate-first fallback over round-robin rate pools.
 // Run after node import; group.filter in config.yaml remains the eligibility rule.
 function operator(input) {
   const content = input.$content || '{}';
@@ -16,7 +16,22 @@ function operator(input) {
     if (rates.length !== 1) return [];
     return [{ name: node.name, rate: Number(rates[0][1]), index }];
   }).sort((a, b) => a.rate - b.rate || a.index - b.index);
-  group.proxies = members.length ? members.map(node => node.name) : ['REJECT'];
+  // Rebuild only our generated helpers, so repeated processing is idempotent.
+  const prefix = '💸 节省池 ';
+  const groups = configuration['proxy-groups'].filter(g => !g.name.startsWith(prefix));
+  const tiers = new Map();
+  for (const member of members) {
+    if (!tiers.has(member.rate)) tiers.set(member.rate, []);
+    tiers.get(member.rate).push(member.name);
+  }
+  const pools = [...tiers].map(([rate, names]) => ({
+    name: prefix + rate + 'x', type: 'load-balance', strategy: 'round-robin',
+    proxies: names, url: group.url, interval: group.interval || 60,
+    timeout: group.timeout || 3000, lazy: false,
+    'expected-status': group['expected-status'] || 204, hidden: true
+  }));
+  group.proxies = pools.length ? pools.map(pool => pool.name) : ['REJECT'];
+  configuration['proxy-groups'] = [...groups, ...pools];
   // Explicit order is essential: include-all would reintroduce name-based sorting.
   delete group['include-all'];
   delete group['include-all-proxies'];

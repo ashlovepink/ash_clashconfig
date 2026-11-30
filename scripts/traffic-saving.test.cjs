@@ -20,7 +20,9 @@ test('numeric order, threshold, unknown and ambiguous names, stable ties', () =>
   const names = ['A [0.5x]', 'B [0.2x]', 'C [0.1x]', 'D [0.5x]', 'E [0.6x]', 'unknown', 'boundary [0.5001x]', 'ambiguous [0.1x] [2x]'];
   const out = run(names, { 'include-all': true });
   const cfg = JSON.parse(out.$content.split('\n').slice(1).join('\n'));
-  assert.deepEqual(cfg['proxy-groups'][0].proxies, ['C [0.1x]', 'B [0.2x]', 'A [0.5x]', 'D [0.5x]']);
+  assert.deepEqual(cfg['proxy-groups'][0].proxies, ['💸 节省池 0.1x', '💸 节省池 0.2x', '💸 节省池 0.5x']);
+  assert.deepEqual(cfg['proxy-groups'].slice(1).map(g => g.proxies), [['C [0.1x]'], ['B [0.2x]'], ['A [0.5x]', 'D [0.5x]']]);
+  assert.ok(cfg['proxy-groups'].slice(1).every(g => g.type === 'load-balance' && g.strategy === 'round-robin' && g.hidden));
   assert.deepEqual(cfg.proxies.map(n => n.name), names);
   assert.equal(cfg['proxy-groups'][0]['include-all'], undefined);
   assert.ok(out.$content.startsWith('# subscription-userinfo: upload=1; download=2; total=3\n'));
@@ -29,7 +31,7 @@ test('numeric order, threshold, unknown and ambiguous names, stable ties', () =>
 });
 test('new fractional rate enters correct position automatically', () => {
   const cfg = JSON.parse(run(['A [0.5x]', 'new [0.15x]', 'B [0.1x]']).$content.split('\n').slice(1).join('\n'));
-  assert.deepEqual(cfg['proxy-groups'][0].proxies, ['B [0.1x]', 'new [0.15x]', 'A [0.5x]']);
+  assert.deepEqual(cfg['proxy-groups'][0].proxies, ['💸 节省池 0.1x', '💸 节省池 0.15x', '💸 节省池 0.5x']);
 });
 test('no eligible nodes rejects without routing through a higher multiplier', () => {
   const cfg = JSON.parse(run(['A [1x]', 'unmarked']).$content.split('\n').slice(1).join('\n'));
@@ -42,4 +44,14 @@ test('cached quota provenance survives node sorting and repeated processing', ()
   const out = context.operator(input);
   assert.ok(out.$content.includes(status));
   assert.equal(context.operator(out).$content, out.$content);
+});
+
+test('same-rate accounts share one pool; stale generated helpers are replaced', () => {
+  const out = run(['A [0.1x] [account_a]', 'B [0.1x] [account_b]', 'C [0.2x]']);
+  const cfg = JSON.parse(out.$content.split('\n').slice(1).join('\n'));
+  assert.deepEqual(cfg['proxy-groups'][1].proxies, ['A [0.1x] [account_a]', 'B [0.1x] [account_b]']);
+  cfg.proxies.splice(0, 2);
+  out.$content = JSON.stringify(cfg);
+  const updated = JSON.parse(context.operator(out).$content);
+  assert.deepEqual(updated['proxy-groups'].map(g => g.name), [name, '💸 节省池 0.2x']);
 });
