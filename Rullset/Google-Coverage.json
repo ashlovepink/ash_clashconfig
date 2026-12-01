@@ -1065,7 +1065,8 @@
     "DOMAIN,mtalk.google.com",
     "DOMAIN-SUFFIX,ggpht.cn",
     "DOMAIN-SUFFIX,ads.youtube.com",
-    "DOMAIN-SUFFIX,firebase.studio"
+    "DOMAIN-SUFFIX,firebase.studio",
+    "DOMAIN,gemini-api-docs-mcp.dev"
   ],
   "excluded_rules": [
     "DOMAIN-SUFFIX,gvt0.com",
@@ -1098,7 +1099,8 @@
     "DOMAIN-SUFFIX,firebaseio.com"
   ],
   "supplement_rules": [
-    "DOMAIN-SUFFIX,firebase.studio"
+    "DOMAIN-SUFFIX,firebase.studio",
+    "DOMAIN,gemini-api-docs-mcp.dev"
   ],
   "download_source_url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/google-cn.list",
   "download_source_sha256": "8dc00735ff8db8e63d3e8375e2035a6cbe95d0ffd8a5938eb6b2653b00327d07",

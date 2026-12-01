@@ -1,4 +1,8 @@
-# Verified Google product missing from the automatic upstream snapshots on 2026-11-30.
+# Verified Google products missing from the automatic upstream snapshots.
 # Official product: https://firebase.studio/ (Gemini in Firebase Studio).
 # Keep only upstream gaps here; the generated Google-Services.list remains an HTTP provider.
 DOMAIN-SUFFIX,firebase.studio
+
+# Official Gemini Docs MCP used by the Antigravity plugin (verified 2026-12-01).
+# https://aistudio.google.com/docs/coding-agents
+DOMAIN,gemini-api-docs-mcp.dev
