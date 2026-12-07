@@ -127,7 +127,7 @@ class Publisher:
         self.refresh_backend()
 
     def refresh_backend(self):
-        info = json.loads(subprocess.check_output(['docker', 'inspect', self.config.get('container', 'sub-store')]))[0]
+        info = json.loads(subprocess.check_output(['docker', 'inspect', self.config.get('container', 'sub-store')], timeout=20))[0]
         env = dict(item.split('=', 1) for item in info['Config']['Env'] if '=' in item)
         self.base = self.config.get('backend_origin', 'http://127.0.0.1:3001') + env['SUB_STORE_FRONTEND_BACKEND_PATH']
 
