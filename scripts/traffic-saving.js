@@ -1,5 +1,5 @@
 // Sub-Store file operator: lowest-rate-first fallback over round-robin rate pools.
-// Run after node import; group.filter in config.yaml remains the eligibility rule.
+// Run after node import; keep the lowest three distinct rates for every subscription.
 function operator(input) {
   const content = input.$content || '{}';
   const configuration = yaml.safeLoad(content) || {};
@@ -11,9 +11,10 @@ function operator(input) {
   const pattern = group.filter.replace(/^\(\?i\)/, '');
   const filter = new RegExp(pattern, group.filter.startsWith('(?i)') ? 'i' : '');
   const members = (configuration.proxies || []).flatMap((node, index) => {
+    if (/tailscale/i.test(node.name || '')) return [];
     if (!filter.test(node.name || '')) return [];
     const rates = [...node.name.matchAll(/\[([0-9]+(?:\.[0-9]+)?)x\]/gi)];
-    if (rates.length !== 1) return [];
+    if (rates.length !== 1 || !Number.isFinite(Number(rates[0][1]))) return [];
     return [{ name: node.name, rate: Number(rates[0][1]), index }];
   }).sort((a, b) => a.rate - b.rate || a.index - b.index);
   // Rebuild only our generated helpers, so repeated processing is idempotent.
@@ -21,6 +22,7 @@ function operator(input) {
   const groups = configuration['proxy-groups'].filter(g => !g.name.startsWith(prefix));
   const tiers = new Map();
   for (const member of members) {
+    if (!tiers.has(member.rate) && tiers.size === 3) break;
     if (!tiers.has(member.rate)) tiers.set(member.rate, []);
     tiers.get(member.rate).push(member.name);
   }
