@@ -1,5 +1,26 @@
 // Sub-Store file operator: lowest-rate-first fallback over round-robin rate pools.
 // Run after node import; keep the lowest three distinct rates for every subscription.
+// Airport-independent, explicit multiplier labels only. Never infer from node IDs,
+// prices, bandwidth or an unmarked name. NFKC handles full-width digits/symbols.
+function explicitRate(name) {
+  const text = String(name || '').normalize('NFKC');
+  const number = '(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)';
+  const left = '(?:^|[^A-Za-z0-9_.+\\-/]|[A-Za-z0-9\\u0080-\\uFFFF][_-])';
+  const right = '(?![A-Za-z0-9_./])';
+  const expressions = [
+    new RegExp(left + '(' + number + ')\\s*(?:x|×|倍率|倍(?!率))(?!\\s*[:=]?\\s*[0-9.])' + right, 'gi'),
+    new RegExp(left + '(?:x|×)\\s*(' + number + ')' + right, 'gi'),
+    new RegExp(left + '(?:流量倍率|倍率|multiplier|rate)\\s*[:=]?\\s*(' + number + ')(?![0-9.])(?:\\s*(?:x|×|倍))?' + right, 'gi')
+  ];
+  const rates = new Set();
+  for (const expression of expressions) {
+    for (const match of text.matchAll(expression)) {
+      const rate = Number(match[1]);
+      if (Number.isFinite(rate) && rate >= 0) rates.add(rate);
+    }
+  }
+  return rates.size === 1 ? [...rates][0] : null;
+}
 function operator(input) {
   const content = input.$content || '{}';
   const configuration = yaml.safeLoad(content) || {};
@@ -12,10 +33,11 @@ function operator(input) {
   const filter = new RegExp(pattern, group.filter.startsWith('(?i)') ? 'i' : '');
   const members = (configuration.proxies || []).flatMap((node, index) => {
     if (/tailscale/i.test(node.name || '')) return [];
-    if (!filter.test(node.name || '')) return [];
-    const rates = [...node.name.matchAll(/\[([0-9]+(?:\.[0-9]+)?)x\]/gi)];
-    if (rates.length !== 1 || !Number.isFinite(Number(rates[0][1]))) return [];
-    return [{ name: node.name, rate: Number(rates[0][1]), index }];
+    const rate = explicitRate(node.name);
+    // Apply the template's rate eligibility rule to the parsed value; do not
+    // require new airports to rename nodes or alter existing group references.
+    if (rate === null || !filter.test('[' + rate + 'x]')) return [];
+    return [{ name: node.name, rate, index }];
   }).sort((a, b) => a.rate - b.rate || a.index - b.index);
   // Rebuild only our generated helpers, so repeated processing is idempotent.
   const prefix = '💸 节省池 ';
