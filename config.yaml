@@ -912,6 +912,10 @@ rules:
   - "PROCESS-NAME,tailscale,DIRECT"
   - "IP-CIDR,100.64.0.0/10,🔗 Tailscale,no-resolve"
   - "IP-CIDR,192.168.50.0/24,🔗 Tailscale,no-resolve"
+  - "IP-CIDR,192.168.51.0/24,🔗 Tailscale,no-resolve"
+  - "IP-CIDR,192.168.55.0/24,🔗 Tailscale,no-resolve"
+  - "IP-CIDR,192.168.60.0/24,🔗 Tailscale,no-resolve"
+  - "IP-CIDR,192.168.71.0/24,🔗 Tailscale,no-resolve"
   - "RULE-SET,Porn,👅 PORN"
   # Google 产品优先于通用 AI / ash / GoogleCN；明确例外继续执行原分流
   - "AND,((OR,((RULE-SET,GoogleServices),(RULE-SET,GoogleAI))),(NOT,((RULE-SET,direct))),(NOT,((RULE-SET,reject))),(NOT,((RULE-SET,LocalAreaNetwork))),(NOT,((RULE-SET,UnBan))),(NOT,((RULE-SET,BanAD))),(NOT,((RULE-SET,BanProgramAD))),(NOT,((RULE-SET,BanEasyList))),(NOT,((RULE-SET,BanEasyListChina))),(NOT,((RULE-SET,BanEasyPrivacy))),(NOT,((RULE-SET,YouTube))),(NOT,((RULE-SET,GoogleDownloads))),(NOT,((RULE-SET,GooglePlay))),(NOT,((RULE-SET,Download)))),🌐 Google"
