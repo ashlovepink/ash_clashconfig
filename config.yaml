@@ -83,6 +83,21 @@ proxy-groups:
       - 🇪🇺 欧洲节点
       - 🚀 手动切换
       - DIRECT
+  - name: 🎨 Codex 生图
+    type: select
+    proxies:
+      - 🇺🇲 美国节点
+      - 🇸🇬 狮城节点
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
+      - 🇯🇵 日本节点
+      - 🇰🇷 韩国节点
+      - 🇦🇺 澳洲节点
+      - 🇪🇺 欧洲节点
+      - 🚀 手动切换
+      - DIRECT
   - name: 🧠 Anthropic
     type: select
     proxies:
@@ -902,6 +917,9 @@ rule-providers:
     type: http
     
 rules:
+  # Codex 生图与 CPA 精确规则优先于通用列表及 pinkuni 直连规则
+  - "DOMAIN,image.pinkuni.asia,🎨 Codex 生图"
+  - "DOMAIN,cpa.pinkuni.asia,DIRECT"
   # NAS-PINK QB 使用 SOCKS 入口时固定直连；透明代理连接继续按原规则分流
   - "AND,((SRC-IP-CIDR,192.168.50.100/32),(IN-TYPE,SOCKS)),DIRECT"
   - "DOMAIN-SUFFIX,argotunnel.com,DIRECT"
