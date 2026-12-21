@@ -52,7 +52,7 @@ function operator(input) {
     name: prefix + rate + 'x', type: 'load-balance', strategy: 'round-robin',
     proxies: names, url: group.url, interval: group.interval || 60,
     timeout: group.timeout || 3000, lazy: false,
-    'expected-status': group['expected-status'] || 204, hidden: true
+    'expected-status': group['expected-status'] || 204, hidden: false
   }));
   group.proxies = pools.length ? pools.map(pool => pool.name) : ['REJECT'];
   configuration['proxy-groups'] = [...groups, ...pools];

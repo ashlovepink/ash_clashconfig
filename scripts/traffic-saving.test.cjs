@@ -22,7 +22,7 @@ test('lowest three distinct rates, unknown and ambiguous names, stable ties', ()
   const cfg = JSON.parse(out.$content.split('\n').slice(1).join('\n'));
   assert.deepEqual(cfg['proxy-groups'][0].proxies, ['💸 节省池 0.1x', '💸 节省池 0.2x', '💸 节省池 0.5x']);
   assert.deepEqual(cfg['proxy-groups'].slice(1).map(g => g.proxies), [['C [0.1x]'], ['B [0.2x]'], ['A [0.5x]', 'D [0.5x]']]);
-  assert.ok(cfg['proxy-groups'].slice(1).every(g => g.type === 'load-balance' && g.strategy === 'round-robin' && g.hidden));
+  assert.ok(cfg['proxy-groups'].slice(1).every(g => g.type === 'load-balance' && g.strategy === 'round-robin' && g.hidden === false));
   assert.deepEqual(cfg.proxies.map(n => n.name), names);
   assert.equal(cfg['proxy-groups'][0]['include-all'], undefined);
   assert.ok(out.$content.startsWith('# subscription-userinfo: upload=1; download=2; total=3\n'));

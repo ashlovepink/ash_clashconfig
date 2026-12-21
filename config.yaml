@@ -410,16 +410,6 @@ proxy-groups:
     proxies:
       - REJECT
       - DIRECT
-  - name: 💸 流量节省
-    type: fallback
-    proxies:
-      - REJECT
-    filter: '(?i)\[[0-9]+(?:\.[0-9]+)?x\]'
-    url: https://www.gstatic.com/generate_204
-    interval: 60
-    timeout: 3000
-    lazy: false
-    expected-status: 204
   - name: ♻️ 自动选择
     type: url-test
     include-all: true
@@ -486,6 +476,17 @@ proxy-groups:
     proxies:
       - DIRECT
       - 🛰️ Tailscale
+
+  - name: 💸 流量节省
+    type: fallback
+    proxies:
+      - REJECT
+    filter: '(?i)\[[0-9]+(?:\.[0-9]+)?x\]'
+    url: https://www.gstatic.com/generate_204
+    interval: 60
+    timeout: 3000
+    lazy: false
+    expected-status: 204
 
 rule-providers:
   GoogleDownloads:
