@@ -921,6 +921,7 @@ rules:
   # Codex 生图与 CPA 精确规则优先于通用列表及 pinkuni 直连规则
   - "DOMAIN,image.pinkuni.asia,🎨 Codex 生图"
   - "DOMAIN,cpa.pinkuni.asia,DIRECT"
+  - "DOMAIN-SUFFIX,dbrand.com,🇺🇲 美国节点"
   # NAS-PINK QB 使用 SOCKS 入口时固定直连；透明代理连接继续按原规则分流
   - "AND,((SRC-IP-CIDR,192.168.50.100/32),(IN-TYPE,SOCKS)),DIRECT"
   - "DOMAIN-SUFFIX,argotunnel.com,DIRECT"
